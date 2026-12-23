@@ -64,7 +64,11 @@ struct NDEFRecord: Equatable, Sendable {
             }
             if type == "url" {
                 format = .nfcWellKnown; typeBytes = Data("U".utf8)
-                bytes = Data([0]); bytes.append(data)
+                // Abbreviate known prefixes as the URI record type allows; some readers need the short form.
+                let code = Self.uriPrefixes.indices.dropFirst()
+                    .filter { url.hasPrefix(Self.uriPrefixes[$0]) }
+                    .max { Self.uriPrefixes[$0].count < Self.uriPrefixes[$1].count } ?? 0
+                bytes = Data([UInt8(code)]); bytes.append(data.dropFirst(Self.uriPrefixes[code].utf8.count))
             } else {
                 format = .absoluteURI; typeBytes = data; bytes = Data()
             }

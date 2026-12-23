@@ -227,6 +227,18 @@ struct CoreTests {
         #expect(try NDEFRecord.decode(compressed).data == Data("https://hito.ai".utf8))
     }
 
+    @Test func urlRecordsAbbreviateTheLongestKnownPrefix() throws {
+        let cases: [(String, UInt8, String)] = [
+            ("https://hito.ai/path", 4, "hito.ai/path"),
+            ("https://www.hito.ai", 2, "hito.ai"),
+            ("custom:value", 0, "custom:value")
+        ]
+        for (url, code, rest) in cases {
+            let payload = try NDEFRecord(type: "url", data: Data(url.utf8)).payload()
+            #expect(payload.payload == Data([code]) + Data(rest.utf8))
+        }
+    }
+
     @Test func malformedNdefIsRejected() throws {
         let malformed = NFCNDEFPayload(format: .nfcWellKnown, type: Data("T".utf8), identifier: Data(), payload: Data([63, 0]))
         #expect(throws: WebError.self) { try NDEFRecord.decode(malformed) }
